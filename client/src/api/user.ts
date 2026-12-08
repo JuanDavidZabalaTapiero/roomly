@@ -51,8 +51,12 @@ export function getUser(id: number): Promise<User> {
   return request<User>(`/api/users/${id}`);
 }
 
-export function getAllUsers(): Promise<User[]> {
-  return request<User[]>("/api/users/");
+export function getAllUsers(accessToken: string): Promise<User[]> {
+  return request<User[]>("/api/users/", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
 }
 
 export function updateUser(id: number, user: UpdateUserInput): Promise<User> {

@@ -19,8 +19,17 @@ export function useUsers() {
     setLoading(true);
     setError(null);
 
+    // ACCESS TOKEN
+    const accessToken = sessionStorage.getItem("access_token");
+
+    if (!accessToken) {
+      setError("No hay una sesión activa");
+      setLoading(false);
+      return;
+    }
+
     try {
-      const receivedUsers = await getAllUsers();
+      const receivedUsers = await getAllUsers(accessToken);
       setUsers(receivedUsers);
     } catch (error) {
       const errorMessage =

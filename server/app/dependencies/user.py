@@ -1,5 +1,6 @@
 import jwt
 from app.db.database import get_db
+from app.db.models.enums import UserRole
 from app.exceptions.user import UserNotFoundError
 from app.services.user_service import UserService
 from config import ALGORITHM, SECRET_KEY
@@ -31,3 +32,15 @@ def get_current_user(token=Depends(oauth2_scheme), service=Depends(get_user_serv
         return service.get_by_id(user_id)
     except UserNotFoundError:
         raise unauthorized
+
+
+def require_admin(current_user=Depends(get_current_user)):
+    forbidden = HTTPException(
+        status_code=403,
+        detail="Se requieren permisos de administrador",
+    )
+
+    if current_user.role != UserRole.ADMIN:
+        raise forbidden
+
+    return current_user

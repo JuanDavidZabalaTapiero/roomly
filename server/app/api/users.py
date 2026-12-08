@@ -1,5 +1,5 @@
 from app.core.security import create_access_token
-from app.dependencies.user import get_current_user, get_user_service
+from app.dependencies.user import get_current_user, get_user_service, require_admin
 from app.schemas.user import (
     TokenResponse,
     UserCreate,
@@ -29,7 +29,7 @@ def create(data: UserCreate, service=Depends(get_user_service)):
 
 
 @router.get("/", response_model=list[UserResponse])
-def get_all(service=Depends(get_user_service)):
+def get_all(admin=Depends(require_admin), service=Depends(get_user_service)):
     return service.get_all()
 
 
