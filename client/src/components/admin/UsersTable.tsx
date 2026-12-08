@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { AlertDialog } from "radix-ui";
 import { useUsers } from "../../hooks/users/useUsers";
 import { useDeleteUser } from "../../hooks/users/useDeleteUser";
 import type { User } from "../../types/user";
@@ -21,14 +22,6 @@ function UsersTable() {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   async function handleDeleteUser(userId: number) {
-    const confirmed = window.confirm(
-      "¿Seguro que quieres eliminar este usuario?",
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
     const wasDeleted = await deleteUserById(userId);
 
     if (wasDeleted) {
@@ -36,33 +29,89 @@ function UsersTable() {
     }
   }
 
-  function createDeleteButtonHandler(userId: number) {
-    return function deleteThisUser() {
-      void handleDeleteUser(userId);
-    };
-  }
-
-  function renderUserRow(user: User) {
-    const isDeleting = deletingUserId === user.id;
+  function renderDeleteDialog(userId: number) {
+    const isDeleting = deletingUserId === userId;
 
     return (
-      <tr key={user.id}>
-        <td>{user.id}</td>
-        <td>{user.name}</td>
-        <td>{user.email}</td>
-        <td>{user.role}</td>
-        <td>{new Date(user.created_at).toLocaleDateString("es-CO")}</td>
-        <td>
-          <Link to={`/dashboard/users/${user.id}/edit`}>Editar</Link>
-        </td>
-        <td>
+      <AlertDialog.Root>
+        <AlertDialog.Trigger asChild>
           <button
             type="button"
             disabled={deletingUserId !== null}
-            onClick={createDeleteButtonHandler(user.id)}
+            className="rounded-lg px-3 py-1.5 text-sm font-medium text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isDeleting ? "Eliminando..." : "Eliminar"}
           </button>
+        </AlertDialog.Trigger>
+
+        <AlertDialog.Portal>
+          <AlertDialog.Overlay className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm" />
+
+          <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl outline-none">
+            <AlertDialog.Title className="text-lg font-semibold text-slate-950">
+              ¿Eliminar usuario?
+            </AlertDialog.Title>
+
+            <AlertDialog.Description className="mt-2 text-sm leading-6 text-slate-600">
+              Esta acción eliminará al usuario de Roomly y no se puede deshacer.
+            </AlertDialog.Description>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <AlertDialog.Cancel asChild>
+                <button
+                  type="button"
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                  Cancelar
+                </button>
+              </AlertDialog.Cancel>
+
+              <AlertDialog.Action asChild>
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteUser(userId)}
+                  className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700"
+                >
+                  Sí, eliminar
+                </button>
+              </AlertDialog.Action>
+            </div>
+          </AlertDialog.Content>
+        </AlertDialog.Portal>
+      </AlertDialog.Root>
+    );
+  }
+
+  function renderUserRow(user: User) {
+    return (
+      <tr key={user.id} className="transition-colors hover:bg-slate-50">
+        <td className="whitespace-nowrap px-4 py-3.5 text-slate-500">
+          {user.id}
+        </td>
+        <td className="whitespace-nowrap px-4 py-3.5 font-medium text-slate-900">
+          {user.name}
+        </td>
+        <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
+          {user.email}
+        </td>
+        <td className="whitespace-nowrap px-4 py-3.5">
+          <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+            {user.role}
+          </span>
+        </td>
+        <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
+          {new Date(user.created_at).toLocaleDateString("es-CO")}
+        </td>
+        <td className="whitespace-nowrap px-4 py-3.5">
+          <Link
+            to={`/dashboard/users/${user.id}/edit`}
+            className="font-medium text-slate-700 transition hover:text-slate-950"
+          >
+            Editar
+          </Link>
+        </td>
+        <td className="whitespace-nowrap px-4 py-3.5">
+          {renderDeleteDialog(user.id)}
         </td>
       </tr>
     );
@@ -73,14 +122,28 @@ function UsersTable() {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   if (loading) {
-    return <p>Cargando usuarios...</p>;
+    return (
+      <p
+        role="status"
+        className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500"
+      >
+        Cargando usuarios...
+      </p>
+    );
   }
 
   if (loadError) {
     return (
-      <div>
-        <p role="alert">{loadError}</p>
-        <button type="button" onClick={() => void reload()}>
+      <div
+        role="alert"
+        className="flex flex-col items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <p className="text-sm text-rose-700">{loadError}</p>
+        <button
+          type="button"
+          onClick={() => void reload()}
+          className="rounded-lg bg-white px-3 py-2 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 transition hover:bg-slate-50"
+        >
           Reintentar
         </button>
       </div>
@@ -88,28 +151,59 @@ function UsersTable() {
   }
 
   if (users.length === 0) {
-    return <p>No hay usuarios registrados.</p>;
+    return (
+      <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+        No hay usuarios registrados.
+      </p>
+    );
   }
 
   return (
-    <div>
-      {deleteError && <p role="alert">{deleteError}</p>}
-      {deleteSuccess && <p role="status">Usuario eliminado correctamente.</p>}
+    <div className="space-y-4">
+      {deleteError && (
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+        >
+          {deleteError}
+        </p>
+      )}
 
-      <table>
-        <thead>
+      {deleteSuccess && (
+        <p
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+        >
+          Usuario eliminado correctamente.
+        </p>
+      )}
+
+      <table className="w-full min-w-[760px] text-left text-sm">
+        <thead className="bg-slate-50">
           <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Email</th>
-            <th>Rol</th>
-            <th>Fecha de registro</th>
-            <th>Editar</th>
-            <th>Eliminar</th>
+            {[
+              "ID",
+              "Nombre",
+              "Email",
+              "Rol",
+              "Fecha de registro",
+              "Editar",
+              "Eliminar",
+            ].map((heading) => (
+              <th
+                key={heading}
+                scope="col"
+                className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500"
+              >
+                {heading}
+              </th>
+            ))}
           </tr>
         </thead>
 
-        <tbody>{users.map(renderUserRow)}</tbody>
+        <tbody className="divide-y divide-slate-100">
+          {users.map(renderUserRow)}
+        </tbody>
       </table>
     </div>
   );
