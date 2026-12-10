@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from "react-router";
+import { Link, Outlet, useNavigate } from "react-router";
 
 function DashboardLayout() {
   const navigate = useNavigate();
@@ -15,7 +15,7 @@ function DashboardLayout() {
           aria-label="Navegación de administración"
           className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8"
         >
-          <div className="flex items-center gap-3">
+          <Link to="/dashboard" className="flex items-center gap-3">
             <span className="grid size-9 place-items-center rounded-xl bg-slate-950 text-sm font-semibold text-white">
               R
             </span>
@@ -25,7 +25,7 @@ function DashboardLayout() {
               </h1>
               <p className="text-xs text-slate-500">Administración</p>
             </div>
-          </div>
+          </Link>
 
           <button
             type="button"

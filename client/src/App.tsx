@@ -9,9 +9,12 @@ import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import NotFound from "./pages/NotFound";
-import UserHome from "./pages/user/UserHome";
+
 import Dashboard from "./pages/admin/Dashboard";
 import EditUserPage from "./pages/admin/EditUserPage";
+
+import UserHome from "./pages/user/UserHome";
+import AccountSettings from "./pages/user/AccountSettings";
 
 function App() {
   return (
@@ -26,6 +29,7 @@ function App() {
       <Route element={<RequireAuth role="user" />}>
         <Route path="/app" element={<UserLayout />}>
           <Route index element={<UserHome />} />
+          <Route path="config" element={<AccountSettings />} />
         </Route>
       </Route>
 
