@@ -44,3 +44,18 @@ def require_admin(current_user=Depends(get_current_user)):
         raise forbidden
 
     return current_user
+
+
+def require_self_or_admin(user_id: int, current_user=Depends(get_current_user)):
+    forbidden = HTTPException(
+        status_code=403,
+        detail="No tienes permiso para acceder a esta cuenta",
+    )
+
+    is_admin = current_user.role == UserRole.ADMIN
+    is_own_account = current_user.id == user_id
+
+    if not is_admin and not is_own_account:
+        raise forbidden
+
+    return current_user
