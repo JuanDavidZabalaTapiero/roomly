@@ -8,8 +8,11 @@ export async function request<T>(
 
   try {
     response = await fetch(`${API_URL}${path}`, {
-      headers: { "Content-Type": "application/json", ...options?.headers },
       ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+      },
     });
   } catch {
     throw new Error("No se pudo conectar al servidor");

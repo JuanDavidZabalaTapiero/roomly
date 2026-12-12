@@ -5,6 +5,7 @@ export function useDeleteUser() {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // ESTADOS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
   const [deletingUserId, setDeletingUserId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -12,13 +13,21 @@ export function useDeleteUser() {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // FUNCIONES
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
   async function deleteUserById(userId: number) {
     setDeletingUserId(userId);
     setError(null);
     setSuccess(false);
 
     try {
-      await deleteUser(userId);
+      // ACCESS TOKEN
+      const accessToken = sessionStorage.getItem("access_token");
+
+      if (!accessToken) {
+        throw new Error("No hay una sesión activa");
+      }
+
+      await deleteUser(userId, accessToken);
       setSuccess(true);
       return true;
     } catch (error) {

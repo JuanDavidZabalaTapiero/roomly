@@ -23,7 +23,10 @@ type UpdateUserInput = {
   role: User["role"];
 };
 
-// Auth
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FUNCIONES SIN ACCESS TOKEN
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 export function loginUser(credentials: LoginInput): Promise<TokenResponse> {
   return request<TokenResponse>("/api/users/login", {
     method: "POST",
@@ -31,15 +34,6 @@ export function loginUser(credentials: LoginInput): Promise<TokenResponse> {
   });
 }
 
-export function getMe(accessToken: string): Promise<User> {
-  return request<User>("/api/users/me", {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-}
-
-// CRUD
 export function createUser(user: CreateUserInput): Promise<User> {
   return request<User>("/api/users/", {
     method: "POST",
@@ -47,8 +41,16 @@ export function createUser(user: CreateUserInput): Promise<User> {
   });
 }
 
-export function getUser(id: number): Promise<User> {
-  return request<User>(`/api/users/${id}`);
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// FUNCIONES CON ACCESS TOKEN
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+export function getMe(accessToken: string): Promise<User> {
+  return request<User>("/api/users/me", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
 }
 
 export function getAllUsers(accessToken: string): Promise<User[]> {
@@ -59,15 +61,33 @@ export function getAllUsers(accessToken: string): Promise<User[]> {
   });
 }
 
-export function updateUser(id: number, user: UpdateUserInput): Promise<User> {
+export function getUser(id: number, accessToken: string): Promise<User> {
+  return request<User>(`/api/users/${id}`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+}
+
+export function updateUser(
+  id: number,
+  user: UpdateUserInput,
+  accessToken: string,
+): Promise<User> {
   return request<User>(`/api/users/${id}`, {
     method: "PUT",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
     body: JSON.stringify(user),
   });
 }
 
-export function deleteUser(id: number): Promise<void> {
+export function deleteUser(id: number, accessToken: string): Promise<void> {
   return request<void>(`/api/users/${id}`, {
     method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
   });
 }

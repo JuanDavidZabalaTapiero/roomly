@@ -75,7 +75,14 @@ export function useUpdateUserForm(user: User | null) {
     setSuccess(false);
 
     try {
-      const updatedUser = await updateUser(user.id, values);
+      // ACCESS TOKEN
+      const accessToken = sessionStorage.getItem("access_token");
+
+      if (!accessToken) {
+        throw new Error("No hay una sesión activa");
+      }
+
+      const updatedUser = await updateUser(user.id, values, accessToken);
 
       setValues({
         name: updatedUser.name,

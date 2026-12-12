@@ -20,7 +20,14 @@ export function useUser(id: number) {
     setError(null);
 
     try {
-      const receivedUser = await getUser(id);
+      // ACCESS TOKEN
+      const accessToken = sessionStorage.getItem("access_token");
+
+      if (!accessToken) {
+        throw new Error("No hay una sesión activa");
+      }
+
+      const receivedUser = await getUser(id, accessToken);
       setUser(receivedUser);
     } catch (error) {
       const errorMessage =
