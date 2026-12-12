@@ -2,6 +2,12 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, OperationalError
 
 
+async def app_error_handler(request, exc):
+    return JSONResponse(
+        status_code=exc.status_code, content={"error": exc.code, "message": exc.message}
+    )
+
+
 async def sqlalchemy_error_handler(request, exc):
     if isinstance(exc, OperationalError):
         status_code = 503
@@ -23,5 +29,15 @@ async def sqlalchemy_error_handler(request, exc):
         content={
             "error": error,
             "message": message,
+        },
+    )
+
+
+async def general_exception_handler(request, exc):
+    return JSONResponse(
+        status_code=500,
+        content={
+            "error": "INTERNAL_SERVER_ERROR",
+            "message": "Ocurrió un error interno en el servidor",
         },
     )
