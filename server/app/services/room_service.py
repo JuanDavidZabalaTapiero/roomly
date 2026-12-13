@@ -35,6 +35,9 @@ class RoomService:
     def get_available(self):
         return self.repository.get_available()
 
+    def get_all(self):
+        return self.repository.get_all()
+
     def get_by_id(self, room_id):
         return self._get_room_or_raise(room_id)
 

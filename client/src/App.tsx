@@ -12,6 +12,8 @@ import NotFound from "./pages/NotFound";
 
 import Dashboard from "./pages/admin/Dashboard";
 import EditUserPage from "./pages/admin/EditUserPage";
+import CreateRoomPage from "./pages/admin/CreateRoomPage";
+import EditRoomPage from "./pages/admin/EditRoomPage";
 
 import UserHome from "./pages/user/UserHome";
 import AccountSettings from "./pages/user/AccountSettings";
@@ -37,6 +39,8 @@ function App() {
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<Dashboard />} />
           <Route path="users/:userId/edit" element={<EditUserPage />} />
+          <Route path="rooms/new" element={<CreateRoomPage />} />
+          <Route path="rooms/:roomId/edit" element={<EditRoomPage />} />
         </Route>
       </Route>
     </Routes>

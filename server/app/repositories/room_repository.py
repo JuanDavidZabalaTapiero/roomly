@@ -14,6 +14,10 @@ class RoomRepository:
         stmt = select(Room).where(Room.is_active.is_(True)).order_by(Room.id)
         return self.db.scalars(stmt).all()
 
+    def get_all(self):
+        stmt = select(Room).order_by(Room.id)
+        return self.db.scalars(stmt).all()
+
     def get_by_id(self, id):
         return self.db.get(Room, id)
 
