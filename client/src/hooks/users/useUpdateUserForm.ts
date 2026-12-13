@@ -3,6 +3,11 @@ import type { ChangeEvent, SubmitEvent } from "react";
 import { updateUser } from "../../api/user";
 import type { User } from "../../types/user";
 
+type FormErrors = {
+  name?: string;
+  email?: string;
+};
+
 type UserFormValues = {
   name: string;
   email: string;
@@ -16,18 +21,19 @@ const emptyValues: UserFormValues = {
 };
 
 export function useUpdateUserForm(user: User | null) {
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // ESTADOS
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   const [values, setValues] = useState<UserFormValues>(emptyValues);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<FormErrors>({});
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // FUNCIONES
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   function loadFormValuesFromUser() {
     if (user === null) {
@@ -63,6 +69,27 @@ export function useUpdateUserForm(user: User | null) {
     setSuccess(false);
   }
 
+  function validateForm() {
+    const errors: FormErrors = {};
+    const name = values.name.trim();
+    const email = values.email.trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!name) {
+      errors.name = "El nombre es obligatorio.";
+    }
+
+    if (!email) {
+      errors.email = "El email es obligatorio.";
+    } else if (!emailPattern.test(email)) {
+      errors.email = "Ingresa un correo electrónico válido.";
+    }
+
+    setValidationErrors(errors);
+
+    return Object.keys(errors).length === 0;
+  }
+
   async function submitUserUpdate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -70,9 +97,17 @@ export function useUpdateUserForm(user: User | null) {
       return;
     }
 
-    setLoading(true);
     setError(null);
     setSuccess(false);
+
+    // VALIDAR FORM
+    const isFormValid = validateForm();
+
+    if (!isFormValid) {
+      return;
+    }
+
+    setLoading(true);
 
     try {
       // ACCESS TOKEN
@@ -107,21 +142,22 @@ export function useUpdateUserForm(user: User | null) {
     loadFormValuesFromUser();
   }
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // EFECTOS
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   useEffect(loadFormValuesWhenUserChanges, [user]);
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // VALORES QUE UTILIZA EL COMPONENTE
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   return {
     values,
     loading,
     error,
     success,
+    validationErrors,
     handleChange: handleFormChange,
     handleSubmit: submitUserUpdate,
   };
