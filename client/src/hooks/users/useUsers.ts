@@ -3,32 +3,30 @@ import { getAllUsers } from "../../api/user";
 import type { User } from "../../types/user";
 
 export function useUsers() {
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // ESTADOS
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // FUNCIONES
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   async function loadUsersFromApi() {
     setLoading(true);
     setError(null);
 
-    // ACCESS TOKEN
-    const accessToken = sessionStorage.getItem("access_token");
-
-    if (!accessToken) {
-      setError("No hay una sesión activa");
-      setLoading(false);
-      return;
-    }
-
     try {
+      // ACCESS TOKEN
+      const accessToken = sessionStorage.getItem("access_token");
+
+      if (!accessToken) {
+        throw new Error("No hay una sesión activa");
+      }
+
       const receivedUsers = await getAllUsers(accessToken);
       setUsers(receivedUsers);
     } catch (error) {
@@ -46,15 +44,15 @@ export function useUsers() {
     void loadUsersFromApi();
   }
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // EFECTOS
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   useEffect(loadUsersWhenHookStarts, []);
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // VALORES QUE UTILIZA EL COMPONENTE
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   return {
     users,
