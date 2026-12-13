@@ -21,9 +21,9 @@ const emptyValues: CreateUserFormValues = {
 };
 
 export function useCreateUserForm() {
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // ESTADOS
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   const [formData, setFormData] = useState<CreateUserFormValues>(emptyValues);
   const [loading, setLoading] = useState(false);
@@ -31,9 +31,9 @@ export function useCreateUserForm() {
   const [success, setSuccess] = useState(false);
   const [validationErrors, setValidationErrors] = useState<FormErrors>({});
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // FUNCIONES
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   function handleFormChange(event: ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;
@@ -98,9 +98,9 @@ export function useCreateUserForm() {
     }
   }
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // VALORES QUE UTILIZA EL COMPONENTE
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   return {
     formData,
