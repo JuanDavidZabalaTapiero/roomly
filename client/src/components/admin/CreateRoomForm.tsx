@@ -1,3 +1,6 @@
+import { AlertMessage } from "../ui/AlertMessage";
+import { FormField } from "../ui/FormField";
+import { formControlClassName } from "../ui/formControlClassName";
 import { useCreateRoomForm } from "../../hooks/rooms/useCreateRoomForm";
 
 function CreateRoomForm() {
@@ -16,30 +19,12 @@ function CreateRoomForm() {
   } = useCreateRoomForm();
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // FUNCIONES
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  function getFieldClassName(hasError: boolean) {
-    return `mt-1.5 block w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:ring-4 ${
-      hasError
-        ? "border-rose-300 focus:border-rose-500 focus:ring-rose-100"
-        : "border-slate-300 focus:border-slate-500 focus:ring-slate-100"
-    }`;
-  }
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // RENDERIZADO
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5 p-6 sm:p-8">
-      <div>
-        <label
-          htmlFor="name"
-          className="block text-sm font-medium text-slate-700"
-        >
-          Nombre
-        </label>
+      <FormField id="name" label="Nombre" error={validationErrors.name}>
         <input
           id="name"
           name="name"
@@ -49,39 +34,26 @@ function CreateRoomForm() {
           required
           aria-invalid={Boolean(validationErrors.name)}
           aria-describedby={validationErrors.name ? "name-error" : undefined}
-          className={getFieldClassName(Boolean(validationErrors.name))}
+          className={formControlClassName(Boolean(validationErrors.name))}
         />
-        {validationErrors.name && (
-          <p id="name-error" className="mt-1.5 text-sm text-rose-700">
-            {validationErrors.name}
-          </p>
-        )}
-      </div>
+      </FormField>
 
-      <div>
-        <label
-          htmlFor="description"
-          className="block text-sm font-medium text-slate-700"
-        >
-          Descripción
-        </label>
+      <FormField id="description" label="Descripción">
         <textarea
           id="description"
           name="description"
           value={formData.description}
           onChange={handleChange}
           rows={3}
-          className={getFieldClassName(false)}
+          className={formControlClassName()}
         />
-      </div>
+      </FormField>
 
-      <div>
-        <label
-          htmlFor="capacity"
-          className="block text-sm font-medium text-slate-700"
-        >
-          Capacidad
-        </label>
+      <FormField
+        id="capacity"
+        label="Capacidad"
+        error={validationErrors.capacity}
+      >
         <input
           id="capacity"
           name="capacity"
@@ -95,22 +67,15 @@ function CreateRoomForm() {
           aria-describedby={
             validationErrors.capacity ? "capacity-error" : undefined
           }
-          className={getFieldClassName(Boolean(validationErrors.capacity))}
+          className={formControlClassName(Boolean(validationErrors.capacity))}
         />
-        {validationErrors.capacity && (
-          <p id="capacity-error" className="mt-1.5 text-sm text-rose-700">
-            {validationErrors.capacity}
-          </p>
-        )}
-      </div>
+      </FormField>
 
-      <div>
-        <label
-          htmlFor="location"
-          className="block text-sm font-medium text-slate-700"
-        >
-          Ubicación
-        </label>
+      <FormField
+        id="location"
+        label="Ubicación"
+        error={validationErrors.location}
+      >
         <input
           id="location"
           name="location"
@@ -122,31 +87,16 @@ function CreateRoomForm() {
           aria-describedby={
             validationErrors.location ? "location-error" : undefined
           }
-          className={getFieldClassName(Boolean(validationErrors.location))}
+          className={formControlClassName(Boolean(validationErrors.location))}
         />
-        {validationErrors.location && (
-          <p id="location-error" className="mt-1.5 text-sm text-rose-700">
-            {validationErrors.location}
-          </p>
-        )}
-      </div>
+      </FormField>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          {error}
-        </p>
-      )}
+      {error && <AlertMessage variant="error">{error}</AlertMessage>}
 
       {success && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
+        <AlertMessage variant="success">
           Habitación registrada correctamente.
-        </p>
+        </AlertMessage>
       )}
 
       <button

@@ -1,5 +1,7 @@
 import { AlertDialog } from "radix-ui";
 import { Link } from "react-router";
+import { AlertMessage } from "../ui/AlertMessage";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { useDeleteRoom } from "../../hooks/rooms/useDeleteRoom";
 import { useRooms } from "../../hooks/rooms/useRooms";
 import type { Room } from "../../types/room";
@@ -34,8 +36,8 @@ function RoomsTable() {
     const isDeleting = deletingRoomId === roomId;
 
     return (
-      <AlertDialog.Root>
-        <AlertDialog.Trigger asChild>
+      <ConfirmDialog
+        trigger={
           <button
             type="button"
             disabled={deletingRoomId !== null}
@@ -43,44 +45,12 @@ function RoomsTable() {
           >
             {isDeleting ? "Eliminando..." : "Eliminar"}
           </button>
-        </AlertDialog.Trigger>
-
-        <AlertDialog.Portal>
-          <AlertDialog.Overlay className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-sm" />
-
-          <AlertDialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl outline-none">
-            <AlertDialog.Title className="text-lg font-semibold text-slate-950">
-              ¿Eliminar habitación?
-            </AlertDialog.Title>
-
-            <AlertDialog.Description className="mt-2 text-sm leading-6 text-slate-600">
-              Esta acción eliminará la habitación de Roomly y no se puede
-              deshacer.
-            </AlertDialog.Description>
-
-            <div className="mt-6 flex justify-end gap-3">
-              <AlertDialog.Cancel asChild>
-                <button
-                  type="button"
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                >
-                  Cancelar
-                </button>
-              </AlertDialog.Cancel>
-
-              <AlertDialog.Action asChild>
-                <button
-                  type="button"
-                  onClick={() => void handleDeleteRoom(roomId)}
-                  className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700"
-                >
-                  Sí, eliminar
-                </button>
-              </AlertDialog.Action>
-            </div>
-          </AlertDialog.Content>
-        </AlertDialog.Portal>
-      </AlertDialog.Root>
+        }
+        title="¿Eliminar habitación?"
+        description="Esta acción eliminará la habitación de Roomly y no se puede deshacer."
+        confirmLabel="Sí, eliminar"
+        onConfirm={() => void handleDeleteRoom(roomId)}
+      />
     );
   }
 
@@ -148,11 +118,11 @@ function RoomsTable() {
 
   if (loadError) {
     return (
-      <div
-        role="alert"
-        className="flex flex-col items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <p className="text-sm text-rose-700">{loadError}</p>
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="w-full sm:flex-1">
+          <AlertMessage variant="error">{loadError}</AlertMessage>
+        </div>
+
         <button
           type="button"
           onClick={() => void reload()}
@@ -175,21 +145,13 @@ function RoomsTable() {
   return (
     <div className="space-y-4">
       {deleteError && (
-        <p
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          {deleteError}
-        </p>
+        <AlertMessage variant="error">{deleteError}</AlertMessage>
       )}
 
       {deleteSuccess && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
+        <AlertMessage variant="success">
           Habitación eliminada correctamente.
-        </p>
+        </AlertMessage>
       )}
 
       <table className="w-full min-w-[1000px] text-left text-sm">

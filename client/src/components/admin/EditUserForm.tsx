@@ -1,3 +1,6 @@
+import { AlertMessage } from "../ui/AlertMessage";
+import { FormField } from "../ui/FormField";
+import { formControlClassName } from "../ui/formControlClassName";
 import { useUser } from "../../hooks/users/useUser";
 import { useUpdateUserForm } from "../../hooks/users/useUpdateUserForm";
 
@@ -23,18 +26,6 @@ function EditUserForm({ userId }: EditUserFormProps) {
   } = useUpdateUserForm(user);
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // FUNCIONES
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  function getFieldClassName(hasError: boolean) {
-    return `mt-1.5 block w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:ring-4 ${
-      hasError
-        ? "border-rose-300 focus:border-rose-500 focus:ring-rose-100"
-        : "border-slate-300 focus:border-slate-500 focus:ring-slate-100"
-    }`;
-  }
-
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // RENDERIZADO
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -50,14 +41,7 @@ function EditUserForm({ userId }: EditUserFormProps) {
   }
 
   if (loadError) {
-    return (
-      <p
-        role="alert"
-        className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
-      >
-        {loadError}
-      </p>
-    );
+    return <AlertMessage variant="error">{loadError}</AlertMessage>;
   }
 
   if (!user) {
@@ -70,13 +54,7 @@ function EditUserForm({ userId }: EditUserFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5 p-6 sm:p-8">
-      <div>
-        <label
-          htmlFor="name"
-          className="block text-sm font-medium text-slate-700"
-        >
-          Nombre
-        </label>
+      <FormField id="name" label="Nombre" error={validationErrors.name}>
         <input
           id="name"
           name="name"
@@ -87,22 +65,11 @@ function EditUserForm({ userId }: EditUserFormProps) {
           required
           aria-invalid={Boolean(validationErrors.name)}
           aria-describedby={validationErrors.name ? "name-error" : undefined}
-          className={getFieldClassName(Boolean(validationErrors.name))}
+          className={formControlClassName(Boolean(validationErrors.name))}
         />
-        {validationErrors.name && (
-          <p id="name-error" className="mt-1.5 text-sm text-rose-700">
-            {validationErrors.name}
-          </p>
-        )}
-      </div>
+      </FormField>
 
-      <div>
-        <label
-          htmlFor="email"
-          className="block text-sm font-medium text-slate-700"
-        >
-          Email
-        </label>
+      <FormField id="email" label="Email" error={validationErrors.email}>
         <input
           id="email"
           name="email"
@@ -113,50 +80,29 @@ function EditUserForm({ userId }: EditUserFormProps) {
           required
           aria-invalid={Boolean(validationErrors.email)}
           aria-describedby={validationErrors.email ? "email-error" : undefined}
-          className={getFieldClassName(Boolean(validationErrors.email))}
+          className={formControlClassName(Boolean(validationErrors.email))}
         />
-        {validationErrors.email && (
-          <p id="email-error" className="mt-1.5 text-sm text-rose-700">
-            {validationErrors.email}
-          </p>
-        )}
-      </div>
+      </FormField>
 
-      <div>
-        <label
-          htmlFor="role"
-          className="block text-sm font-medium text-slate-700"
-        >
-          Rol
-        </label>
+      <FormField id="role" label="Rol">
         <select
           id="role"
           name="role"
           value={values.role}
           onChange={handleChange}
-          className={getFieldClassName(false)}
+          className={formControlClassName()}
         >
           <option value="user">Usuario</option>
           <option value="admin">Administrador</option>
         </select>
-      </div>
+      </FormField>
 
-      {saveError && (
-        <p
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          {saveError}
-        </p>
-      )}
+      {saveError && <AlertMessage variant="error">{saveError}</AlertMessage>}
 
       {success && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
+        <AlertMessage variant="success">
           Usuario actualizado correctamente.
-        </p>
+        </AlertMessage>
       )}
 
       <button
