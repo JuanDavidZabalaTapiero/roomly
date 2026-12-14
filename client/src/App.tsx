@@ -1,9 +1,9 @@
 import { Routes, Route } from "react-router";
 import RequireAuth from "./components/auth/RequireAuth";
 
-import Layout from "./components/Layout";
-import DashboardLayout from "./components/admin/DashboardLayout";
-import UserLayout from "./components/user/UserLayout";
+import Layout from "./components/layouts/Layout";
+import DashboardLayout from "./components/layouts/DashboardLayout";
+import UserLayout from "./components/layouts/UserLayout";
 
 import Home from "./pages/Home";
 import Login from "./pages/auth/Login";
