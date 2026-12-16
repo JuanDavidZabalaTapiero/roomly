@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import EditRoomForm from "../../components/admin/EditRoomForm";
+import EditRoomForm from "../../components/admin/rooms/EditRoomForm";
 
 function EditRoomPage() {
   const { roomId } = useParams();

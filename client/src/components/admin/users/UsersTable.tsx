@@ -1,100 +1,87 @@
 import { Link } from "react-router";
-import { AlertMessage } from "../ui/AlertMessage";
-import { ConfirmDialog } from "../ui/ConfirmDialog";
-import { useDeleteRoom } from "../../hooks/rooms/useDeleteRoom";
-import { useRooms } from "../../hooks/rooms/useRooms";
-import type { Room } from "../../types/room";
+import { AlertMessage } from "../../ui/AlertMessage";
+import { ConfirmDialog } from "../../ui/ConfirmDialog";
+import { useUsers } from "../../../hooks/users/useUsers";
+import { useDeleteUser } from "../../../hooks/users/useDeleteUser";
+import type { User } from "../../../types/user";
 
-function RoomsTable() {
+function UsersTable() {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // HOOKS Y DATOS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  const { rooms, loading, error: loadError, reload } = useRooms();
-
+  const { users, loading, error: loadError, reload } = useUsers();
   const {
-    deletingRoomId,
+    deletingUserId,
     error: deleteError,
     success: deleteSuccess,
-    deleteRoomById,
-  } = useDeleteRoom();
+    deleteUserById,
+  } = useDeleteUser();
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // FUNCIONES
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  async function handleDeleteRoom(roomId: number) {
-    const wasDeleted = await deleteRoomById(roomId);
+  async function handleDeleteUser(userId: number) {
+    const wasDeleted = await deleteUserById(userId);
 
     if (wasDeleted) {
       await reload();
     }
   }
 
-  function renderDeleteDialog(roomId: number) {
-    const isDeleting = deletingRoomId === roomId;
+  function renderDeleteDialog(userId: number) {
+    const isDeleting = deletingUserId === userId;
 
     return (
       <ConfirmDialog
         trigger={
           <button
             type="button"
-            disabled={deletingRoomId !== null}
+            disabled={deletingUserId !== null}
             className="rounded-lg px-3 py-1.5 text-sm font-medium text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isDeleting ? "Eliminando..." : "Eliminar"}
           </button>
         }
-        title="¿Eliminar habitación?"
-        description="Esta acción eliminará la habitación de Roomly y no se puede deshacer."
+        title="¿Eliminar usuario?"
+        description="Esta acción eliminará al usuario de Roomly y no se puede deshacer."
         confirmLabel="Sí, eliminar"
-        onConfirm={() => void handleDeleteRoom(roomId)}
+        onConfirm={() => void handleDeleteUser(userId)}
       />
     );
   }
 
-  function renderRoomRow(room: Room) {
+  function renderUserRow(user: User) {
     return (
-      <tr key={room.id} className="transition-colors hover:bg-slate-50">
+      <tr key={user.id} className="transition-colors hover:bg-slate-50">
         <td className="whitespace-nowrap px-4 py-3.5 text-slate-500">
-          {room.id}
+          {user.id}
         </td>
         <td className="whitespace-nowrap px-4 py-3.5 font-medium text-slate-900">
-          {room.name}
-        </td>
-        <td className="px-4 py-3.5 text-slate-600">
-          {room.description || "—"}
+          {user.name}
         </td>
         <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
-          {room.capacity}
-        </td>
-        <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
-          {room.location}
+          {user.email}
         </td>
         <td className="whitespace-nowrap px-4 py-3.5">
-          <span
-            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-              room.is_active
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-slate-100 text-slate-700"
-            }`}
-          >
-            {room.is_active ? "Activa" : "Inactiva"}
+          <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+            {user.role}
           </span>
         </td>
         <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
-          {new Date(room.created_at).toLocaleDateString("es-CO")}
+          {new Date(user.created_at).toLocaleDateString("es-CO")}
         </td>
         <td className="whitespace-nowrap px-4 py-3.5">
           <Link
-            to={`/dashboard/rooms/${room.id}/edit`}
+            to={`/dashboard/users/${user.id}/edit`}
             className="font-medium text-slate-700 transition hover:text-slate-950"
           >
             Editar
           </Link>
         </td>
         <td className="whitespace-nowrap px-4 py-3.5">
-          {renderDeleteDialog(room.id)}
+          {renderDeleteDialog(user.id)}
         </td>
       </tr>
     );
@@ -110,7 +97,7 @@ function RoomsTable() {
         role="status"
         className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500"
       >
-        Cargando habitaciones...
+        Cargando usuarios...
       </p>
     );
   }
@@ -133,10 +120,10 @@ function RoomsTable() {
     );
   }
 
-  if (rooms.length === 0) {
+  if (users.length === 0) {
     return (
       <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
-        No hay habitaciones registradas.
+        No hay usuarios registrados.
       </p>
     );
   }
@@ -149,21 +136,19 @@ function RoomsTable() {
 
       {deleteSuccess && (
         <AlertMessage variant="success">
-          Habitación eliminada correctamente.
+          Usuario eliminado correctamente.
         </AlertMessage>
       )}
 
-      <table className="w-full min-w-[1000px] text-left text-sm">
+      <table className="w-full min-w-[760px] text-left text-sm">
         <thead className="bg-slate-50">
           <tr>
             {[
               "ID",
               "Nombre",
-              "Descripción",
-              "Capacidad",
-              "Ubicación",
-              "Estado",
-              "Fecha de creación",
+              "Email",
+              "Rol",
+              "Fecha de registro",
               "Editar",
               "Eliminar",
             ].map((heading) => (
@@ -179,11 +164,11 @@ function RoomsTable() {
         </thead>
 
         <tbody className="divide-y divide-slate-100">
-          {rooms.map(renderRoomRow)}
+          {users.map(renderUserRow)}
         </tbody>
       </table>
     </div>
   );
 }
 
-export default RoomsTable;
+export default UsersTable;

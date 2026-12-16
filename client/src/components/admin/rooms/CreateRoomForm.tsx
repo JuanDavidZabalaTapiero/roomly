@@ -1,56 +1,26 @@
-import { AlertMessage } from "../ui/AlertMessage";
-import { FormField } from "../ui/FormField";
-import { formControlClassName } from "../ui/formControlClassName";
-import { useRoom } from "../../hooks/rooms/useRoom";
-import { useUpdateRoomForm } from "../../hooks/rooms/useUpdateRoomForm";
+import { AlertMessage } from "../../ui/AlertMessage";
+import { FormField } from "../../ui/FormField";
+import { formControlClassName } from "../../ui/formControlClassName";
+import { useCreateRoomForm } from "../../../hooks/rooms/useCreateRoomForm";
 
-type EditRoomFormProps = {
-  roomId: number;
-};
-
-function EditRoomForm({ roomId }: EditRoomFormProps) {
+function CreateRoomForm() {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // HOOKS Y DATOS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  const { room, loading: loadingRoom, error: loadError } = useRoom(roomId);
-
   const {
-    values,
-    loading: saving,
-    error: saveError,
+    formData,
+    loading,
+    error,
     success,
     validationErrors,
     handleChange,
     handleSubmit,
-  } = useUpdateRoomForm(room);
+  } = useCreateRoomForm();
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // RENDERIZADO
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  if (loadingRoom) {
-    return (
-      <p
-        role="status"
-        className="rounded-3xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm"
-      >
-        Cargando habitación...
-      </p>
-    );
-  }
-
-  if (loadError) {
-    return <AlertMessage variant="error">{loadError}</AlertMessage>;
-  }
-
-  if (!room) {
-    return (
-      <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
-        No se encontró la habitación.
-      </p>
-    );
-  }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5 p-6 sm:p-8">
@@ -59,7 +29,7 @@ function EditRoomForm({ roomId }: EditRoomFormProps) {
           id="name"
           name="name"
           type="text"
-          value={values.name}
+          value={formData.name}
           onChange={handleChange}
           required
           aria-invalid={Boolean(validationErrors.name)}
@@ -72,7 +42,7 @@ function EditRoomForm({ roomId }: EditRoomFormProps) {
         <textarea
           id="description"
           name="description"
-          value={values.description}
+          value={formData.description}
           onChange={handleChange}
           rows={3}
           className={formControlClassName()}
@@ -90,7 +60,7 @@ function EditRoomForm({ roomId }: EditRoomFormProps) {
           type="number"
           min="1"
           step="1"
-          value={values.capacity}
+          value={formData.capacity}
           onChange={handleChange}
           required
           aria-invalid={Boolean(validationErrors.capacity)}
@@ -110,7 +80,7 @@ function EditRoomForm({ roomId }: EditRoomFormProps) {
           id="location"
           name="location"
           type="text"
-          value={values.location}
+          value={formData.location}
           onChange={handleChange}
           required
           aria-invalid={Boolean(validationErrors.location)}
@@ -121,36 +91,23 @@ function EditRoomForm({ roomId }: EditRoomFormProps) {
         />
       </FormField>
 
-      <FormField id="is_active" label="Estado">
-        <select
-          id="is_active"
-          name="is_active"
-          value={values.is_active}
-          onChange={handleChange}
-          className={formControlClassName()}
-        >
-          <option value="true">Activa</option>
-          <option value="false">Inactiva</option>
-        </select>
-      </FormField>
-
-      {saveError && <AlertMessage variant="error">{saveError}</AlertMessage>}
+      {error && <AlertMessage variant="error">{error}</AlertMessage>}
 
       {success && (
         <AlertMessage variant="success">
-          Habitación actualizada correctamente.
+          Habitación registrada correctamente.
         </AlertMessage>
       )}
 
       <button
         type="submit"
-        disabled={saving}
+        disabled={loading}
         className="w-full rounded-xl bg-slate-950 px-4 py-3 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
-        {saving ? "Guardando..." : "Guardar cambios"}
+        {loading ? "Registrando..." : "Registrar habitación"}
       </button>
     </form>
   );
 }
 
-export default EditRoomForm;
+export default CreateRoomForm;

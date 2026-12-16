@@ -1,5 +1,5 @@
 import { useParams } from "react-router";
-import EditUserForm from "../../components/admin/EditUserForm";
+import EditUserForm from "../../components/admin/users/EditUserForm";
 
 function EditUserPage() {
   const { userId } = useParams();

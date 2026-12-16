@@ -1,4 +1,4 @@
-import CreateRoomForm from "../../components/admin/CreateRoomForm";
+import CreateRoomForm from "../../components/admin/rooms/CreateRoomForm";
 
 function CreateRoomPage() {
   return (

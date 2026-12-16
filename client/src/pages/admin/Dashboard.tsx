@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import RoomsTable from "../../components/admin/RoomsTable";
-import UsersTable from "../../components/admin/UsersTable";
+import RoomsTable from "../../components/admin/rooms/RoomsTable";
+import UsersTable from "../../components/admin/users/UsersTable";
 
 function Dashboard() {
   return (

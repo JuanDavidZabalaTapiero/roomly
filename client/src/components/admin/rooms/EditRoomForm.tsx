@@ -1,19 +1,19 @@
-import { AlertMessage } from "../ui/AlertMessage";
-import { FormField } from "../ui/FormField";
-import { formControlClassName } from "../ui/formControlClassName";
-import { useUser } from "../../hooks/users/useUser";
-import { useUpdateUserForm } from "../../hooks/users/useUpdateUserForm";
+import { AlertMessage } from "../../ui/AlertMessage";
+import { FormField } from "../../ui/FormField";
+import { formControlClassName } from "../../ui/formControlClassName";
+import { useRoom } from "../../../hooks/rooms/useRoom";
+import { useUpdateRoomForm } from "../../../hooks/rooms/useUpdateRoomForm";
 
-type EditUserFormProps = {
-  userId: number;
+type EditRoomFormProps = {
+  roomId: number;
 };
 
-function EditUserForm({ userId }: EditUserFormProps) {
+function EditRoomForm({ roomId }: EditRoomFormProps) {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // HOOKS Y DATOS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  const { user, loading: loadingUser, error: loadError } = useUser(userId);
+  const { room, loading: loadingRoom, error: loadError } = useRoom(roomId);
 
   const {
     values,
@@ -23,19 +23,19 @@ function EditUserForm({ userId }: EditUserFormProps) {
     validationErrors,
     handleChange,
     handleSubmit,
-  } = useUpdateUserForm(user);
+  } = useUpdateRoomForm(room);
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // RENDERIZADO
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  if (loadingUser) {
+  if (loadingRoom) {
     return (
       <p
         role="status"
         className="rounded-3xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm"
       >
-        Cargando usuario...
+        Cargando habitación...
       </p>
     );
   }
@@ -44,10 +44,10 @@ function EditUserForm({ userId }: EditUserFormProps) {
     return <AlertMessage variant="error">{loadError}</AlertMessage>;
   }
 
-  if (!user) {
+  if (!room) {
     return (
       <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
-        No se encontró el usuario.
+        No se encontró la habitación.
       </p>
     );
   }
@@ -61,7 +61,6 @@ function EditUserForm({ userId }: EditUserFormProps) {
           type="text"
           value={values.name}
           onChange={handleChange}
-          autoComplete="name"
           required
           aria-invalid={Boolean(validationErrors.name)}
           aria-describedby={validationErrors.name ? "name-error" : undefined}
@@ -69,31 +68,69 @@ function EditUserForm({ userId }: EditUserFormProps) {
         />
       </FormField>
 
-      <FormField id="email" label="Email" error={validationErrors.email}>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          value={values.email}
+      <FormField id="description" label="Descripción">
+        <textarea
+          id="description"
+          name="description"
+          value={values.description}
           onChange={handleChange}
-          autoComplete="email"
-          required
-          aria-invalid={Boolean(validationErrors.email)}
-          aria-describedby={validationErrors.email ? "email-error" : undefined}
-          className={formControlClassName(Boolean(validationErrors.email))}
+          rows={3}
+          className={formControlClassName()}
         />
       </FormField>
 
-      <FormField id="role" label="Rol">
+      <FormField
+        id="capacity"
+        label="Capacidad"
+        error={validationErrors.capacity}
+      >
+        <input
+          id="capacity"
+          name="capacity"
+          type="number"
+          min="1"
+          step="1"
+          value={values.capacity}
+          onChange={handleChange}
+          required
+          aria-invalid={Boolean(validationErrors.capacity)}
+          aria-describedby={
+            validationErrors.capacity ? "capacity-error" : undefined
+          }
+          className={formControlClassName(Boolean(validationErrors.capacity))}
+        />
+      </FormField>
+
+      <FormField
+        id="location"
+        label="Ubicación"
+        error={validationErrors.location}
+      >
+        <input
+          id="location"
+          name="location"
+          type="text"
+          value={values.location}
+          onChange={handleChange}
+          required
+          aria-invalid={Boolean(validationErrors.location)}
+          aria-describedby={
+            validationErrors.location ? "location-error" : undefined
+          }
+          className={formControlClassName(Boolean(validationErrors.location))}
+        />
+      </FormField>
+
+      <FormField id="is_active" label="Estado">
         <select
-          id="role"
-          name="role"
-          value={values.role}
+          id="is_active"
+          name="is_active"
+          value={values.is_active}
           onChange={handleChange}
           className={formControlClassName()}
         >
-          <option value="user">Usuario</option>
-          <option value="admin">Administrador</option>
+          <option value="true">Activa</option>
+          <option value="false">Inactiva</option>
         </select>
       </FormField>
 
@@ -101,7 +138,7 @@ function EditUserForm({ userId }: EditUserFormProps) {
 
       {success && (
         <AlertMessage variant="success">
-          Usuario actualizado correctamente.
+          Habitación actualizada correctamente.
         </AlertMessage>
       )}
 
@@ -116,4 +153,4 @@ function EditUserForm({ userId }: EditUserFormProps) {
   );
 }
 
-export default EditUserForm;
+export default EditRoomForm;
