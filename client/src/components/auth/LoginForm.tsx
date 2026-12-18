@@ -16,6 +16,7 @@ export function LoginForm() {
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
     >
       <div className="mb-2">
@@ -29,7 +30,7 @@ export function LoginForm() {
 
       {error && <AlertMessage variant="error">{error}</AlertMessage>}
 
-      <FormField id="email" label="Email" error={validationErrors.email}>
+      <FormField id="email" label="Email" errors={validationErrors.email}>
         <input
           id="email"
           type="email"
@@ -37,16 +38,15 @@ export function LoginForm() {
           autoComplete="email"
           value={formData.email}
           onChange={handleChange}
-          aria-invalid={Boolean(validationErrors.email)}
-          aria-describedby={validationErrors.email ? "email-error" : undefined}
-          className={formControlClassName(Boolean(validationErrors.email))}
+          aria-invalid={validationErrors.email.length > 0}
+          className={formControlClassName(validationErrors.email.length > 0)}
         />
       </FormField>
 
       <FormField
         id="password"
         label="Contraseña"
-        error={validationErrors.password}
+        errors={validationErrors.password}
       >
         <input
           id="password"
@@ -55,11 +55,8 @@ export function LoginForm() {
           autoComplete="current-password"
           value={formData.password}
           onChange={handleChange}
-          aria-invalid={Boolean(validationErrors.password)}
-          aria-describedby={
-            validationErrors.password ? "password-error" : undefined
-          }
-          className={formControlClassName(Boolean(validationErrors.password))}
+          aria-invalid={validationErrors.password.length > 0}
+          className={formControlClassName(validationErrors.password.length > 0)}
         />
       </FormField>
 

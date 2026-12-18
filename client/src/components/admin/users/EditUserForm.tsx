@@ -54,7 +54,7 @@ function EditUserForm({ userId }: EditUserFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5 p-6 sm:p-8">
-      <FormField id="name" label="Nombre" error={validationErrors.name}>
+      <FormField id="name" label="Nombre" errors={validationErrors.name}>
         <input
           id="name"
           name="name"
@@ -63,13 +63,12 @@ function EditUserForm({ userId }: EditUserFormProps) {
           onChange={handleChange}
           autoComplete="name"
           required
-          aria-invalid={Boolean(validationErrors.name)}
-          aria-describedby={validationErrors.name ? "name-error" : undefined}
-          className={formControlClassName(Boolean(validationErrors.name))}
+          aria-invalid={validationErrors.name.length > 0}
+          className={formControlClassName(validationErrors.name.length > 0)}
         />
       </FormField>
 
-      <FormField id="email" label="Email" error={validationErrors.email}>
+      <FormField id="email" label="Email" errors={validationErrors.email}>
         <input
           id="email"
           name="email"
@@ -77,14 +76,12 @@ function EditUserForm({ userId }: EditUserFormProps) {
           value={values.email}
           onChange={handleChange}
           autoComplete="email"
-          required
-          aria-invalid={Boolean(validationErrors.email)}
-          aria-describedby={validationErrors.email ? "email-error" : undefined}
-          className={formControlClassName(Boolean(validationErrors.email))}
+          aria-invalid={validationErrors.email.length > 0}
+          className={formControlClassName(validationErrors.email.length > 0)}
         />
       </FormField>
 
-      <FormField id="role" label="Rol">
+      <FormField id="role" label="Rol" errors={validationErrors.role}>
         <select
           id="role"
           name="role"

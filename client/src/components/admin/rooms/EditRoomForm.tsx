@@ -54,21 +54,23 @@ function EditRoomForm({ roomId }: EditRoomFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5 p-6 sm:p-8">
-      <FormField id="name" label="Nombre" error={validationErrors.name}>
+      <FormField id="name" label="Nombre" errors={validationErrors.name}>
         <input
           id="name"
           name="name"
           type="text"
           value={values.name}
           onChange={handleChange}
-          required
-          aria-invalid={Boolean(validationErrors.name)}
-          aria-describedby={validationErrors.name ? "name-error" : undefined}
-          className={formControlClassName(Boolean(validationErrors.name))}
+          aria-invalid={validationErrors.name.length > 0}
+          className={formControlClassName(validationErrors.name.length > 0)}
         />
       </FormField>
 
-      <FormField id="description" label="Descripción">
+      <FormField
+        id="description"
+        label="Descripción"
+        errors={validationErrors.description}
+      >
         <textarea
           id="description"
           name="description"
@@ -82,29 +84,26 @@ function EditRoomForm({ roomId }: EditRoomFormProps) {
       <FormField
         id="capacity"
         label="Capacidad"
-        error={validationErrors.capacity}
+        errors={validationErrors.capacity}
       >
         <input
           id="capacity"
           name="capacity"
           type="number"
           min="1"
+          max="2147483647"
           step="1"
           value={values.capacity}
           onChange={handleChange}
-          required
-          aria-invalid={Boolean(validationErrors.capacity)}
-          aria-describedby={
-            validationErrors.capacity ? "capacity-error" : undefined
-          }
-          className={formControlClassName(Boolean(validationErrors.capacity))}
+          aria-invalid={validationErrors.capacity.length > 0}
+          className={formControlClassName(validationErrors.capacity.length > 0)}
         />
       </FormField>
 
       <FormField
         id="location"
         label="Ubicación"
-        error={validationErrors.location}
+        errors={validationErrors.location}
       >
         <input
           id="location"
@@ -112,22 +111,24 @@ function EditRoomForm({ roomId }: EditRoomFormProps) {
           type="text"
           value={values.location}
           onChange={handleChange}
-          required
-          aria-invalid={Boolean(validationErrors.location)}
-          aria-describedby={
-            validationErrors.location ? "location-error" : undefined
-          }
-          className={formControlClassName(Boolean(validationErrors.location))}
+          aria-invalid={validationErrors.location.length > 0}
+          className={formControlClassName(validationErrors.location.length > 0)}
         />
       </FormField>
 
-      <FormField id="is_active" label="Estado">
+      <FormField
+        id="is_active"
+        label="Estado"
+        errors={validationErrors.is_active}
+      >
         <select
           id="is_active"
           name="is_active"
           value={values.is_active}
           onChange={handleChange}
-          className={formControlClassName()}
+          className={formControlClassName(
+            validationErrors.is_active.length > 0,
+          )}
         >
           <option value="true">Activa</option>
           <option value="false">Inactiva</option>

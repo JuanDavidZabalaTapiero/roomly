@@ -2,39 +2,30 @@ import { useEffect, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { updateRoom } from "../../api/room";
 import type { Room } from "../../types/room";
-
-type FormErrors = {
-  name?: string;
-  capacity?: string;
-  location?: string;
-};
-
-type RoomFormValues = {
-  name: string;
-  description: string;
-  capacity: string;
-  location: string;
-  is_active: string;
-};
-
-const emptyValues: RoomFormValues = {
-  name: "",
-  description: "",
-  capacity: "",
-  location: "",
-  is_active: "true",
-};
+import {
+  emptyUpdateRoomFormErrors,
+  emptyUpdateRoomFormValues,
+  updateRoomToFormValues,
+  validateUpdateRoomForm,
+} from "../../forms/rooms/updateRoomFormValidation";
+import type {
+  UpdateRoomFormErrors,
+  UpdateRoomFormValues,
+} from "../../forms/rooms/updateRoomFormValidation";
 
 export function useUpdateRoomForm(room: Room | null) {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // ESTADOS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  const [values, setValues] = useState<RoomFormValues>(emptyValues);
+  const [values, setValues] = useState<UpdateRoomFormValues>(
+    emptyUpdateRoomFormValues,
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const [validationErrors, setValidationErrors] = useState<FormErrors>({});
+  const [validationErrors, setValidationErrors] =
+    useState<UpdateRoomFormErrors>(emptyUpdateRoomFormErrors);
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // FUNCIONES
@@ -42,22 +33,21 @@ export function useUpdateRoomForm(room: Room | null) {
 
   function loadFormValuesFromRoom() {
     if (room === null) {
-      setValues(emptyValues);
-      setValidationErrors({});
+      setValues(emptyUpdateRoomFormValues());
+      setValidationErrors(emptyUpdateRoomFormErrors());
+      setError(null);
+      setSuccess(false);
       return;
     }
 
-    setValues({
-      name: room.name,
-      description: room.description ?? "",
-      capacity: String(room.capacity),
-      location: room.location,
-      is_active: String(room.is_active),
-    });
-
+    setValues(updateRoomToFormValues(room));
+    setValidationErrors(emptyUpdateRoomFormErrors());
     setError(null);
     setSuccess(false);
-    setValidationErrors({});
+  }
+
+  function loadFormValuesWhenRoomChanges() {
+    loadFormValuesFromRoom();
   }
 
   function handleFormChange(
@@ -67,38 +57,16 @@ export function useUpdateRoomForm(room: Room | null) {
   ) {
     const { name, value } = event.target;
 
-    setValues(function updateFormValues(currentValues) {
+    function updateFormValues(
+      previousValues: UpdateRoomFormValues,
+    ): UpdateRoomFormValues {
       return {
-        ...currentValues,
+        ...previousValues,
         [name]: value,
       };
-    });
-
-    setError(null);
-    setSuccess(false);
-  }
-
-  function validateForm() {
-    const errors: FormErrors = {};
-    const capacity = Number(values.capacity);
-
-    if (!values.name.trim()) {
-      errors.name = "El nombre es obligatorio.";
     }
 
-    if (!values.capacity.trim()) {
-      errors.capacity = "La capacidad es obligatoria.";
-    } else if (!Number.isInteger(capacity) || capacity <= 0) {
-      errors.capacity = "Ingresa una capacidad entera mayor que cero.";
-    }
-
-    if (!values.location.trim()) {
-      errors.location = "La ubicación es obligatoria.";
-    }
-
-    setValidationErrors(errors);
-
-    return Object.keys(errors).length === 0;
+    setValues(updateFormValues);
   }
 
   async function submitRoomUpdate(event: SubmitEvent<HTMLFormElement>) {
@@ -111,9 +79,13 @@ export function useUpdateRoomForm(room: Room | null) {
     setError(null);
     setSuccess(false);
 
-    const isFormValid = validateForm();
+    // FORM
+    const validation = validateUpdateRoomForm(values);
 
-    if (!isFormValid) {
+    setValues(validation.values);
+    setValidationErrors(validation.errors);
+
+    if (!validation.isValid) {
       return;
     }
 
@@ -130,23 +102,17 @@ export function useUpdateRoomForm(room: Room | null) {
       const updatedRoom = await updateRoom(
         room.id,
         {
-          name: values.name.trim(),
-          description: values.description.trim() || null,
-          capacity: Number(values.capacity),
-          location: values.location.trim(),
-          is_active: values.is_active === "true",
+          name: validation.values.name,
+          description: validation.values.description || null,
+          capacity: Number(validation.values.capacity),
+          location: validation.values.location,
+          is_active: validation.values.is_active === "true",
         },
         accessToken,
       );
 
-      setValues({
-        name: updatedRoom.name,
-        description: updatedRoom.description ?? "",
-        capacity: String(updatedRoom.capacity),
-        location: updatedRoom.location,
-        is_active: String(updatedRoom.is_active),
-      });
-
+      setValues(updateRoomToFormValues(updatedRoom));
+      setValidationErrors(emptyUpdateRoomFormErrors());
       setSuccess(true);
     } catch (caughtError) {
       const errorMessage =
@@ -158,10 +124,6 @@ export function useUpdateRoomForm(room: Room | null) {
     } finally {
       setLoading(false);
     }
-  }
-
-  function loadFormValuesWhenRoomChanges() {
-    loadFormValuesFromRoom();
   }
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

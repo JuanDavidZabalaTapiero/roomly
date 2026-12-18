@@ -2,34 +2,29 @@ import { useEffect, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { updateUser } from "../../api/user";
 import type { User } from "../../types/user";
-
-type FormErrors = {
-  name?: string;
-  email?: string;
-};
-
-type UserFormValues = {
-  name: string;
-  email: string;
-  role: User["role"];
-};
-
-const emptyValues: UserFormValues = {
-  name: "",
-  email: "",
-  role: "user",
-};
+import {
+  emptyUpdateUserFormErrors,
+  emptyUpdateUserFormValues,
+  validateUpdateUserForm,
+} from "../../forms/users/updateUserFormValidation";
+import type {
+  UpdateUserFormErrors,
+  UpdateUserFormValues,
+} from "../../forms/users/updateUserFormValidation";
 
 export function useUpdateUserForm(user: User | null) {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // ESTADOS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  const [values, setValues] = useState<UserFormValues>(emptyValues);
+  const [values, setValues] = useState<UpdateUserFormValues>(
+    emptyUpdateUserFormValues,
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const [validationErrors, setValidationErrors] = useState<FormErrors>({});
+  const [validationErrors, setValidationErrors] =
+    useState<UpdateUserFormErrors>(emptyUpdateUserFormErrors);
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // FUNCIONES
@@ -37,7 +32,10 @@ export function useUpdateUserForm(user: User | null) {
 
   function loadFormValuesFromUser() {
     if (user === null) {
-      setValues(emptyValues);
+      setValues(emptyUpdateUserFormValues());
+      setValidationErrors(emptyUpdateUserFormErrors());
+      setError(null);
+      setSuccess(false);
       return;
     }
 
@@ -47,8 +45,13 @@ export function useUpdateUserForm(user: User | null) {
       role: user.role,
     });
 
+    setValidationErrors(emptyUpdateUserFormErrors());
     setError(null);
     setSuccess(false);
+  }
+
+  function loadFormValuesWhenUserChanges() {
+    loadFormValuesFromUser();
   }
 
   function handleFormChange(
@@ -56,38 +59,35 @@ export function useUpdateUserForm(user: User | null) {
   ) {
     const { name, value } = event.target;
 
-    setValues(function updateFormValues(currentValues) {
-      const updatedValues: UserFormValues = {
-        ...currentValues,
-        [name]: value,
-      };
+    function updateFormValues(
+      previousValues: UpdateUserFormValues,
+    ): UpdateUserFormValues {
+      switch (name) {
+        case "name":
+          return {
+            ...previousValues,
+            name: value,
+          };
+        case "email":
+          return {
+            ...previousValues,
+            email: value,
+          };
+        case "role":
+          if (value === "user" || value === "admin") {
+            return {
+              ...previousValues,
+              role: value,
+            };
+          }
 
-      return updatedValues;
-    });
+          return previousValues;
+      }
 
-    setError(null);
-    setSuccess(false);
-  }
-
-  function validateForm() {
-    const errors: FormErrors = {};
-    const name = values.name.trim();
-    const email = values.email.trim();
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!name) {
-      errors.name = "El nombre es obligatorio.";
+      return previousValues;
     }
 
-    if (!email) {
-      errors.email = "El email es obligatorio.";
-    } else if (!emailPattern.test(email)) {
-      errors.email = "Ingresa un correo electrónico válido.";
-    }
-
-    setValidationErrors(errors);
-
-    return Object.keys(errors).length === 0;
+    setValues(updateFormValues);
   }
 
   async function submitUserUpdate(event: SubmitEvent<HTMLFormElement>) {
@@ -100,10 +100,13 @@ export function useUpdateUserForm(user: User | null) {
     setError(null);
     setSuccess(false);
 
-    // VALIDAR FORM
-    const isFormValid = validateForm();
+    // FORM
+    const validation = validateUpdateUserForm(values);
 
-    if (!isFormValid) {
+    setValues(validation.values);
+    setValidationErrors(validation.errors);
+
+    if (!validation.isValid) {
       return;
     }
 
@@ -117,14 +120,18 @@ export function useUpdateUserForm(user: User | null) {
         throw new Error("No hay una sesión activa");
       }
 
-      const updatedUser = await updateUser(user.id, values, accessToken);
+      const updatedUser = await updateUser(
+        user.id,
+        validation.values,
+        accessToken,
+      );
 
       setValues({
         name: updatedUser.name,
         email: updatedUser.email,
         role: updatedUser.role,
       });
-
+      setValidationErrors(emptyUpdateUserFormErrors());
       setSuccess(true);
     } catch (caughtError) {
       const errorMessage =
@@ -136,10 +143,6 @@ export function useUpdateUserForm(user: User | null) {
     } finally {
       setLoading(false);
     }
-  }
-
-  function loadFormValuesWhenUserChanges() {
-    loadFormValuesFromUser();
   }
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

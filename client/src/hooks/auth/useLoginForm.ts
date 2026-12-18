@@ -2,31 +2,27 @@ import { useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { useNavigate } from "react-router";
 import { loginUser } from "../../api/user";
-
-type FormErrors = {
-  email?: string;
-  password?: string;
-};
-
-type LoginFormValues = {
-  email: string;
-  password: string;
-};
-
-const emptyValues: LoginFormValues = {
-  email: "",
-  password: "",
-};
+import {
+  emptyLoginFormErrors,
+  emptyLoginFormValues,
+  validateLoginForm,
+} from "../../forms/auth/loginFormValidation";
+import type {
+  LoginFormErrors,
+  LoginFormValues,
+} from "../../forms/auth/loginFormValidation";
 
 export function useLoginForm() {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // ESTADOS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  const [formData, setFormData] = useState<LoginFormValues>(emptyValues);
+  const [formData, setFormData] =
+    useState<LoginFormValues>(emptyLoginFormValues);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [validationErrors, setValidationErrors] = useState<FormErrors>({});
+  const [validationErrors, setValidationErrors] =
+    useState<LoginFormErrors>(emptyLoginFormErrors);
 
   const navigate = useNavigate();
 
@@ -37,46 +33,36 @@ export function useLoginForm() {
   function handleFormChange(event: ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;
 
-    setFormData(function updateFormData(previousFormData) {
+    function updateFormData(
+      previousFormData: LoginFormValues,
+    ): LoginFormValues {
       return {
         ...previousFormData,
         [name]: value,
       };
-    });
-  }
-
-  function validateForm() {
-    const errors: FormErrors = {};
-
-    if (!formData.email.trim()) {
-      errors.email = "El email es obligatorio.";
-    } else if (!formData.email.includes("@")) {
-      errors.email = "Ingresa un correo electrónico válido.";
     }
 
-    if (!formData.password) {
-      errors.password = "La contraseña es obligatoria.";
-    }
-
-    setValidationErrors(errors);
-
-    return Object.keys(errors).length === 0;
+    setFormData(updateFormData);
   }
 
   async function submitLoginForm(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
-    const isFormValid = validateForm();
+    // FORM
+    const validation = validateLoginForm(formData);
 
-    if (!isFormValid) {
+    setFormData(validation.values);
+    setValidationErrors(validation.errors);
+
+    if (!validation.isValid) {
       return;
     }
 
     setLoading(true);
 
     try {
-      const response = await loginUser(formData);
+      const response = await loginUser(validation.values);
 
       sessionStorage.setItem("access_token", response.access_token);
       navigate("/", { replace: true });

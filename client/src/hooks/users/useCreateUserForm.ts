@@ -1,35 +1,29 @@
 import { useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { createUser } from "../../api/user";
-
-type FormErrors = {
-  name?: string;
-  email?: string;
-  password?: string;
-};
-
-type CreateUserFormValues = {
-  name: string;
-  email: string;
-  password: string;
-};
-
-const emptyValues: CreateUserFormValues = {
-  name: "",
-  email: "",
-  password: "",
-};
+import {
+  emptyCreateUserFormErrors,
+  emptyCreateUserFormValues,
+  validateCreateUserForm,
+} from "../../forms/users/createUserFormValidation";
+import type {
+  CreateUserFormErrors,
+  CreateUserFormValues,
+} from "../../forms/users/createUserFormValidation";
 
 export function useCreateUserForm() {
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // ESTADOS
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-  const [formData, setFormData] = useState<CreateUserFormValues>(emptyValues);
+  const [formData, setFormData] = useState<CreateUserFormValues>(
+    emptyCreateUserFormValues,
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const [validationErrors, setValidationErrors] = useState<FormErrors>({});
+  const [validationErrors, setValidationErrors] =
+    useState<CreateUserFormErrors>(emptyCreateUserFormErrors);
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // FUNCIONES
@@ -38,34 +32,16 @@ export function useCreateUserForm() {
   function handleFormChange(event: ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;
 
-    setFormData(function updateFormData(previousFormData) {
+    function updateFormData(
+      previousFormData: CreateUserFormValues,
+    ): CreateUserFormValues {
       return {
         ...previousFormData,
         [name]: value,
       };
-    });
-  }
-
-  function validateForm() {
-    const errors: FormErrors = {};
-
-    if (!formData.name.trim()) {
-      errors.name = "El nombre es obligatorio.";
     }
 
-    if (!formData.email.trim()) {
-      errors.email = "El email es obligatorio.";
-    } else if (!formData.email.includes("@")) {
-      errors.email = "Ingresa un correo electrónico válido.";
-    }
-
-    if (formData.password.length < 8) {
-      errors.password = "La contraseña debe tener al menos 8 caracteres.";
-    }
-
-    setValidationErrors(errors);
-
-    return Object.keys(errors).length === 0;
+    setFormData(updateFormData);
   }
 
   async function submitCreateUserForm(event: SubmitEvent<HTMLFormElement>) {
@@ -73,19 +49,23 @@ export function useCreateUserForm() {
     setError(null);
     setSuccess(false);
 
-    const isFormValid = validateForm();
+    // FORM
+    const validation = validateCreateUserForm(formData);
 
-    if (!isFormValid) {
+    setFormData(validation.values);
+    setValidationErrors(validation.errors);
+
+    if (!validation.isValid) {
       return;
     }
 
     setLoading(true);
 
     try {
-      await createUser(formData);
+      await createUser(validation.values);
       setSuccess(true);
-      setFormData(emptyValues);
-      setValidationErrors({});
+      setFormData(emptyCreateUserFormValues());
+      setValidationErrors(emptyCreateUserFormErrors());
     } catch (error) {
       const errorMessage =
         error instanceof Error
