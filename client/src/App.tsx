@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router";
 import RequireAuth from "./components/auth/RequireAuth";
 
 import Layout from "./components/layouts/Layout";
+import NotFoundLayout from "./components/layouts/NotFoundLayout";
 import DashboardLayout from "./components/layouts/DashboardLayout";
 import UserLayout from "./components/layouts/UserLayout";
 
@@ -21,11 +22,14 @@ import AccountSettings from "./pages/user/AccountSettings";
 function App() {
   return (
     <Routes>
+      <Route element={<NotFoundLayout />}>
+        <Route path="*" element={<NotFound />} />
+      </Route>
+
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="*" element={<NotFound />} />
       </Route>
 
       <Route element={<RequireAuth role="user" />}>
