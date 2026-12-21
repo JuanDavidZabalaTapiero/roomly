@@ -24,6 +24,14 @@ class UserResponse(BaseModel):
     created_at: datetime
 
 
+class UserPageResponse(BaseModel):
+    items: list[UserResponse]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
 class UserLogin(BaseModel):
     email: EmailStr
     password: str

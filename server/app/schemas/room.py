@@ -28,3 +28,11 @@ class RoomResponse(BaseModel):
     location: str
     is_active: bool
     created_at: datetime
+
+
+class RoomPageResponse(BaseModel):
+    items: list[RoomResponse]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int

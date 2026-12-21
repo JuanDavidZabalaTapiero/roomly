@@ -1,3 +1,5 @@
+from math import ceil
+
 from app.core.security import hash_password, verify_password
 from app.db.models import User
 from app.exceptions.user import (
@@ -51,6 +53,18 @@ class UserService:
 
     def get_all(self):
         return self.repository.get_all()
+
+    def get_page(self, page, page_size):
+        users, total = self.repository.get_page(page, page_size)
+        total_pages = ceil(total / page_size) if total else 0
+
+        return {
+            "items": users,
+            "total": total,
+            "page": page,
+            "page_size": page_size,
+            "total_pages": total_pages,
+        }
 
     def get_by_id(self, user_id):
         return self._get_user_or_raise(user_id)

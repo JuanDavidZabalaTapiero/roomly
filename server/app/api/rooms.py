@@ -1,7 +1,7 @@
 from app.dependencies.room import get_room_service
 from app.dependencies.user import require_admin
-from app.schemas.room import RoomCreate, RoomResponse, RoomUpdate
-from fastapi import APIRouter, Depends, status
+from app.schemas.room import RoomCreate, RoomPageResponse, RoomResponse, RoomUpdate
+from fastapi import APIRouter, Depends, Query, status
 
 router = APIRouter(prefix="/api/rooms")
 
@@ -32,6 +32,16 @@ def get_all(
     service=Depends(get_room_service),
 ):
     return service.get_all()
+
+
+@router.get("/admin/paginated", response_model=RoomPageResponse)
+def get_paginated(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=100),
+    admin=Depends(require_admin),
+    service=Depends(get_room_service),
+):
+    return service.get_page(page, page_size)
 
 
 @router.post("/", response_model=RoomResponse, status_code=status.HTTP_201_CREATED)

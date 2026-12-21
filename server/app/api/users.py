@@ -10,10 +10,11 @@ from app.schemas.user import (
     TokenResponse,
     UserCreate,
     UserLogin,
+    UserPageResponse,
     UserResponse,
     UserUpdate,
 )
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 router = APIRouter(prefix="/api/users")
 
@@ -52,6 +53,16 @@ def get_me(current_user=Depends(get_current_user)):
 @router.get("/", response_model=list[UserResponse])
 def get_all(admin=Depends(require_admin), service=Depends(get_user_service)):
     return service.get_all()
+
+
+@router.get("/paginated", response_model=UserPageResponse)
+def get_paginated(
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=100),
+    admin=Depends(require_admin),
+    service=Depends(get_user_service),
+):
+    return service.get_page(page, page_size)
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

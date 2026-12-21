@@ -1,5 +1,5 @@
 from app.db.models import User
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 
 class UserRepository:
@@ -13,6 +13,20 @@ class UserRepository:
     def get_all(self):
         stmt = select(User).order_by(User.id)
         return self.db.scalars(stmt).all()
+
+    def get_page(self, page, page_size):
+        total_stmt = select(func.count()).select_from(User)
+        total = self.db.scalar(total_stmt) or 0
+
+        users_stmt = (
+            select(User)
+            .order_by(User.id)
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        )
+        users = self.db.scalars(users_stmt).all()
+
+        return users, total
 
     def get_by_id(self, id):
         return self.db.get(User, id)
