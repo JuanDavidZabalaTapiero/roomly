@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import RoomsTable from "../../components/admin/rooms/RoomsTable";
-import UsersTable from "../../components/admin/users/UsersTable";
+import PaginatedUsersTable from "../../components/admin/users/PaginatedUsersTable";
+import PaginatedRoomsTable from "../../components/admin/rooms/PaginatedRoomsTable";
 
 function Dashboard() {
   return (
@@ -18,7 +18,7 @@ function Dashboard() {
           </div>
 
           <div className="overflow-x-auto border-t border-slate-200 px-4 py-4 sm:px-6">
-            <UsersTable />
+            <PaginatedUsersTable />
           </div>
         </section>
 
@@ -42,7 +42,7 @@ function Dashboard() {
           </div>
 
           <div className="overflow-x-auto border-t border-slate-200 px-4 py-4 sm:px-6">
-            <RoomsTable />
+            <PaginatedRoomsTable />
           </div>
         </section>
       </div>

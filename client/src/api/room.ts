@@ -1,5 +1,5 @@
 import { request } from "./api";
-import type { Room } from "../types/room";
+import type { Room, RoomPage } from "../types/room";
 
 type CreateRoomInput = {
   name: string;
@@ -34,6 +34,23 @@ export function getRoom(id: number): Promise<Room> {
 
 export function getAllRooms(accessToken: string): Promise<Room[]> {
   return request<Room[]>("/api/rooms/admin/all", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+}
+
+export function getRoomsPage(
+  accessToken: string,
+  page: number,
+  pageSize: number,
+): Promise<RoomPage> {
+  const params = new URLSearchParams({
+    page: String(page),
+    page_size: String(pageSize),
+  });
+
+  return request<RoomPage>(`/api/rooms/admin/paginated?${params.toString()}`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },

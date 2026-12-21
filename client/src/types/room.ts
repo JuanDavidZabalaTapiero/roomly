@@ -7,3 +7,11 @@ export type Room = {
   is_active: boolean;
   created_at: string;
 };
+
+export type RoomPage = {
+  items: Room[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+};

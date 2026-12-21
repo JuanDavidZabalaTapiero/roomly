@@ -1,5 +1,5 @@
 import { request } from "./api";
-import type { User } from "../types/user";
+import type { User, UserPage } from "../types/user";
 
 type LoginInput = {
   email: string;
@@ -55,6 +55,23 @@ export function getMe(accessToken: string): Promise<User> {
 
 export function getAllUsers(accessToken: string): Promise<User[]> {
   return request<User[]>("/api/users/", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+}
+
+export function getUsersPage(
+  accessToken: string,
+  page: number,
+  pageSize: number,
+): Promise<UserPage> {
+  const params = new URLSearchParams({
+    page: String(page),
+    page_size: String(pageSize),
+  });
+
+  return request<UserPage>(`/api/users/paginated?${params.toString()}`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
