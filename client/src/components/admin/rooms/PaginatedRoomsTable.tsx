@@ -221,7 +221,7 @@ function PaginatedRoomsTable() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-slate-500">
-          Página {page} de {totalPages} · {total} habitaciones
+          Página {page} de {totalPages} | habitaciones registradas: {total}
         </p>
 
         <div className="flex gap-2">
